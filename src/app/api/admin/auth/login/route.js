@@ -77,6 +77,25 @@ export async function POST(request) {
     return response;
   } catch (err) {
     console.error('Admin login error:', err);
-    return NextResponse.json({ error: 'Authentication failed. Check server configuration.' }, { status: 500 });
+    const message = err?.message || '';
+    let clientError = 'Authentication failed. Check server configuration.';
+
+    if (message.includes('MONGODB_URI')) {
+      clientError = 'Server configuration error: MONGODB_URI is not set.';
+    } else if (message.includes('JWT_SECRET')) {
+      clientError = 'Server configuration error: JWT_SECRET is not set.';
+    } else if (
+      err?.name === 'MongooseServerSelectionError' ||
+      err?.name === 'MongoServerSelectionError' ||
+      message.includes('timed out') ||
+      message.includes('ENOTFOUND') ||
+      message.includes('ECONNREFUSED')
+    ) {
+      clientError = 'Database connection failed. Check MONGODB_URI and MongoDB Atlas Network Access (0.0.0.0/0).';
+    } else if (err?.code === 8000 || message.includes('bad auth')) {
+      clientError = 'Database authentication failed. Check the username and password in MONGODB_URI.';
+    }
+
+    return NextResponse.json({ error: clientError }, { status: 500 });
   }
 }
