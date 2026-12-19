@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Bahrain Mar Thoma Parish — Official Website & Admin Portal
 
-## Getting Started
+A modern, photography-focused Next.js 15 website and custom Admin Panel for **Bahrain Mar Thoma Parish, Kingdom of Bahrain**, backed by MongoDB Atlas, Cloudinary media storage, and SMTP email integration.
 
-First, run the development server:
+## Technology Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Frontend:** Next.js 15 (App Router, JavaScript/JSX), Tailwind CSS, Framer Motion, Lucide React, React Hook Form + Zod
+- **Backend:** Next.js API Routes, Mongoose (MongoDB Atlas), `jose` JWT HTTP-only cookies, `bcryptjs`, Nodemailer (SMTP), Cloudinary
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Development Setup
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. **Configure environment variables:**
+   Copy `.env.example` to `.env.local` and fill in your credentials:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Required variables:
+   - `MONGODB_URI`: MongoDB Atlas connection string (`mongodb+srv://michaeljoshy26_db_user:YOUR_DB_PASSWORD@cluster0.hdcyjqm.mongodb.net/bahrain_parish_db?retryWrites=true&w=majority`)
+   - `JWT_SECRET`: Strong random string (32+ characters)
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_USERNAME`: Initial Super Admin credentials for seeding
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `CONTACT_RECIPIENT_EMAIL`
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+   - `NEXT_PUBLIC_SITE_URL`: `http://localhost:3000` (or production domain)
 
-## Learn More
+3. **Seed initial database & Super Admin:**
+   ```bash
+   npm run seed
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. **Run development server:**
+   ```bash
+   npm run dev
+   ```
+   - Public Website: `http://localhost:3000`
+   - Admin Panel: `http://localhost:3000/admin/login`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Hostinger Node.js Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push the repository to GitHub (never commit `.env.local`).
+2. In Hostinger hPanel, create a **Node.js** application (Node 20+ or 22+) connected to your repository.
+3. Set all environment variables from `.env.example` in Hostinger's Environment Variables panel.
+4. Build command: `npm install && npm run build`
+5. Start command: `npm run start`
+6. After first deployment, run `npm run seed` once via SSH or Hostinger terminal to initialize the Super Admin and default parish content.
