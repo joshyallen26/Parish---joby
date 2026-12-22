@@ -11,6 +11,7 @@ import {
   Users,
   Mail,
   Clock,
+  BookOpen,
   ArrowRight,
 } from 'lucide-react';
 
@@ -28,13 +29,13 @@ export default function AdminDashboardPage() {
 
   const stats = data?.stats || {};
   const cards = [
-    { label: 'Total Events', value: stats.totalEvents ?? '—', icon: CalendarDays, href: '/admin/events' },
-    { label: 'Upcoming Events', value: stats.upcomingEvents ?? '—', icon: Clock, href: '/admin/events' },
+    { label: 'Active Schedules', value: stats.activeSchedules ?? '—', icon: Clock, href: '/admin/homepage?tab=schedules' },
+    { label: 'Flash Ticker Items', value: stats.activeTickerAnnouncements ?? '—', icon: Megaphone, href: '/admin/announcements' },
+    { label: 'Upcoming Events', value: stats.upcomingEvents ?? '—', icon: CalendarDays, href: '/admin/events' },
+    { label: 'Word of God', value: stats.publishedReflections ?? '—', icon: BookOpen, href: '/admin/word-of-god' },
     { label: 'Ministries', value: stats.totalMinistries ?? '—', icon: HeartHandshake, href: '/admin/ministries' },
     { label: 'Gallery Media', value: stats.totalGalleryImages ?? '—', icon: ImageIcon, href: '/admin/gallery' },
-    { label: 'Announcements', value: stats.totalAnnouncements ?? '—', icon: Megaphone, href: '/admin/announcements' },
-    { label: 'Newsletters', value: stats.totalNewsletters ?? '—', icon: Newspaper, href: '/admin/newsletters' },
-    { label: 'Active Members', value: stats.totalMembers ?? '—', icon: Users, href: '/admin/members' },
+    { label: 'Announcements', value: stats.totalAnnouncements ?? '—', icon: Newspaper, href: '/admin/announcements' },
     { label: 'New Enquiries', value: stats.unreadEnquiries ?? '—', icon: Mail, href: '/admin/enquiries' },
   ];
 

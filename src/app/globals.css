@@ -16,3 +16,29 @@ body {
   font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
 }
+
+@keyframes ticker-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-ticker {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 38s linear infinite;
+}
+
+.ticker-wrapper:hover .animate-ticker,
+.ticker-wrapper:focus-within .animate-ticker {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker {
+    animation: none;
+  }
+}

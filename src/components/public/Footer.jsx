@@ -153,14 +153,9 @@ export default function Footer({ settings }) {
           <p>
             © {year} {settings?.copyrightText || 'Bahrain Mar Thoma Parish. All rights reserved.'}
           </p>
-          <div className="flex items-center gap-4">
-            <Link href="/member-zone" className="hover:text-[#C5A46D]">
-              Member Zone
-            </Link>
-            <Link href="/admin/login" className="hover:text-[#C5A46D]">
-              Admin Portal
-            </Link>
-          </div>
+          <p className="text-white/50">
+            United in Faith. Growing in Grace.
+          </p>
         </div>
       </div>
     </footer>

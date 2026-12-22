@@ -156,13 +156,22 @@ export default function AdminSettingsPage() {
         <hr className="border-gray-200" />
         <h3 className="text-base font-semibold text-[#263746]">Contact & Social Media</h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1">
-            <label className="block text-sm font-medium text-[#263746]">Phone Number</label>
+            <label className="block text-sm font-medium text-[#263746]">Contact Number</label>
             <input
               type="text"
               value={form.phone || ''}
               onChange={(e) => update('phone', e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="block text-sm font-medium text-[#263746]">Alternative Contact Number</label>
+            <input
+              type="text"
+              value={form.alternatePhone || ''}
+              onChange={(e) => update('alternatePhone', e.target.value)}
               className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
             />
           </div>
@@ -177,36 +186,64 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        <div className="space-y-1">
-          <label className="block text-sm font-medium text-[#263746]">Parish Address</label>
-          <input
-            type="text"
-            value={form.address || ''}
-            onChange={(e) => update('address', e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
-          />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1">
+            <label className="block text-sm font-medium text-[#263746]">Full Parish Address</label>
+            <input
+              type="text"
+              value={form.address || ''}
+              onChange={(e) => update('address', e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="block text-sm font-medium text-[#263746]">Office Hours</label>
+            <input
+              type="text"
+              placeholder="e.g. Sun–Thu, 9:00 AM – 5:00 PM"
+              value={form.officeHours || ''}
+              onChange={(e) => update('officeHours', e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1">
             <label className="block text-sm font-medium text-[#263746]">Google Maps Embed URL</label>
             <input
-              type="text"
+              type="url"
+              placeholder="https://www.google.com/maps/embed?pb=..."
               value={form.googleMapsEmbedUrl || ''}
               onChange={(e) => update('googleMapsEmbedUrl', e.target.value)}
               className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-sm font-medium text-[#263746]">Google Maps Link</label>
+            <label className="block text-sm font-medium text-[#263746]">Google Maps Directions URL</label>
             <input
-              type="text"
+              type="url"
+              placeholder="https://maps.google.com/?q=..."
               value={form.googleMapsLink || ''}
               onChange={(e) => update('googleMapsLink', e.target.value)}
               className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
             />
           </div>
         </div>
+
+        {form.googleMapsEmbedUrl && (
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-[#505B63]">Google Map Preview</p>
+            <div className="aspect-[16/7] rounded-xl overflow-hidden border border-gray-200 bg-[#F1F2F0]">
+              <iframe
+                src={form.googleMapsEmbedUrl}
+                className="w-full h-full border-0"
+                loading="lazy"
+                title="Google Maps Preview"
+              />
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1">

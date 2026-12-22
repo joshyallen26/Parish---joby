@@ -20,7 +20,7 @@ const FALLBACK_SLIDES = [
   },
 ];
 
-export default function HeroSlideshow({ banners = [] }) {
+export default function HeroSlideshow({ banners = [], schedules = [], hasTicker = false }) {
   const slides = banners.length > 0 ? banners : FALLBACK_SLIDES;
   const [index, setIndex] = useState(0);
 
@@ -37,8 +37,18 @@ export default function HeroSlideshow({ banners = [] }) {
   const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length);
   const next = () => setIndex((i) => (i + 1) % slides.length);
 
+  const homepageSchedules = (schedules || []).filter((s) => s.showOnHomepage !== false);
+  const visibleSchedules = homepageSchedules.slice(0, 3);
+  const hasMoreSchedules = (schedules || []).length > visibleSchedules.length;
+
   return (
-    <section className="relative h-[92vh] min-h-[580px] max-h-[920px] w-full overflow-hidden bg-[#263746]">
+    <section
+      className={`relative w-full overflow-hidden bg-[#263746] ${
+        hasTicker
+          ? 'min-h-[540px] md:h-[85vh] md:max-h-[860px]'
+          : 'min-h-[580px] md:h-[92vh] md:max-h-[920px]'
+      }`}
+    >
       <AnimatePresence mode="wait">
         <motion.div
           key={current._id || index}
@@ -59,13 +69,17 @@ export default function HeroSlideshow({ banners = [] }) {
       </AnimatePresence>
 
       {/* Content */}
-      <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-start">
+      <div
+        className={`relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-start ${
+          hasTicker ? 'py-16 md:py-0' : 'pt-24 pb-12 md:py-0'
+        }`}
+      >
         <motion.div
           key={`text-${current._id || index}`}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
-          className="max-w-2xl space-y-5 pt-12"
+          className="max-w-2xl space-y-5 md:pt-8"
         >
           {current.smallHeading && (
             <p className="text-xs sm:text-sm font-semibold tracking-[0.22em] uppercase text-[#C5A46D]">
@@ -101,7 +115,27 @@ export default function HeroSlideshow({ banners = [] }) {
             )}
           </div>
         </motion.div>
+
+        {/* Mobile Floating Worship Timings Box (below hero content, never covering text) */}
+        {visibleSchedules.length > 0 && (
+          <div className="mt-8 w-full max-w-sm md:hidden">
+            <WorshipBox
+              schedules={visibleSchedules}
+              hasMore={hasMoreSchedules}
+            />
+          </div>
+        )}
       </div>
+
+      {/* Desktop & Tablet Floating Worship Timings Box (bottom-right) */}
+      {visibleSchedules.length > 0 && (
+        <div className="hidden md:block absolute bottom-6 right-6 lg:bottom-8 lg:right-10 z-20 w-[275px] lg:w-[330px]">
+          <WorshipBox
+            schedules={visibleSchedules}
+            hasMore={hasMoreSchedules}
+          />
+        </div>
+      )}
 
       {/* Controls */}
       {slides.length > 1 && (
@@ -123,7 +157,7 @@ export default function HeroSlideshow({ banners = [] }) {
             <ChevronRight className="w-5 h-5" />
           </button>
 
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+          <div className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 z-20 items-center gap-2">
             {slides.map((s, i) => (
               <button
                 key={s._id || i}
@@ -139,5 +173,43 @@ export default function HeroSlideshow({ banners = [] }) {
         </>
       )}
     </section>
+  );
+}
+
+function WorshipBox({ schedules, hasMore }) {
+  return (
+    <div className="bg-[#263746]/75 backdrop-blur-md border border-white/20 rounded-lg shadow-lg px-4 py-3 text-white">
+      <div className="flex items-center justify-between pb-2 border-b border-white/10">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C5A46D]">
+          Worship Timings
+        </span>
+        {hasMore && (
+          <Link
+            href="/#worship-schedules"
+            className="text-[11px] font-medium text-white/75 hover:text-[#C5A46D] transition-colors"
+          >
+            View All →
+          </Link>
+        )}
+      </div>
+
+      <div className="divide-y divide-white/10">
+        {schedules.map((item) => (
+          <div key={item._id} className="py-2 first:pt-2 last:pb-0.5 flex items-start gap-3">
+            <span className="w-[68px] shrink-0 text-xs font-semibold text-[#C5A46D] tabular-nums leading-snug pt-0.5">
+              {item.time}
+            </span>
+            <div className="border-l border-white/15 pl-3 min-w-0">
+              <p className="text-xs font-medium text-white leading-snug truncate">
+                {item.serviceName}
+              </p>
+              <p className="text-[11px] text-white/70 leading-tight mt-0.5">
+                {item.day}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

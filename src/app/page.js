@@ -3,6 +3,7 @@ import { Calendar, Clock, MapPin, ArrowRight, BookOpen, Phone, Mail } from 'luci
 import { getHomePageData } from '@/lib/publicData';
 import { formatDate } from '@/lib/utils';
 import PublicLayout from '@/components/public/PublicLayout';
+import FlashAnnouncementTicker from '@/components/public/FlashAnnouncementTicker';
 import HeroSlideshow from '@/components/public/HeroSlideshow';
 import SectionHeading from '@/components/public/SectionHeading';
 import NewsletterForm from '@/components/public/NewsletterForm';
@@ -24,14 +25,26 @@ export default async function HomePage() {
     vicarProfile,
     upcomingEvents,
     announcements,
+    tickerAnnouncements,
     latestReflection,
     galleryItems,
   } = await getHomePageData();
 
+  const hasTicker =
+    settings.tickerEnabled !== false &&
+    Array.isArray(tickerAnnouncements) &&
+    tickerAnnouncements.length > 0;
+
   return (
-    <PublicLayout settings={settings}>
-      {/* Hero Slideshow */}
-      <HeroSlideshow banners={banners} />
+    <PublicLayout settings={settings} hasTicker={hasTicker}>
+      {/* Thin Scrolling Flash Announcement Bar */}
+      <FlashAnnouncementTicker
+        items={tickerAnnouncements}
+        enabled={settings.tickerEnabled !== false}
+      />
+
+      {/* Hero Slideshow with Floating Worship Timings Box */}
+      <HeroSlideshow banners={banners} schedules={schedules} hasTicker={hasTicker} />
 
       {/* A. Welcome to Our Parish */}
       <section className="py-20 bg-white">
@@ -66,7 +79,7 @@ export default async function HomePage() {
       </section>
 
       {/* B. Worship & Service Schedules */}
-      <section className="py-20 bg-[#F1F2F0]">
+      <section id="worship-schedules" className="py-20 bg-[#F1F2F0] scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <SectionHeading
             eyebrow="Liturgical Life"
@@ -352,6 +365,11 @@ export default async function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A46D]">
               Word of God · {formatDate(latestReflection.date)}
             </p>
+            {latestReflection.title && (
+              <h2 className="text-2xl font-semibold text-[#263746]">
+                {latestReflection.title}
+              </h2>
+            )}
             <blockquote className="text-xl sm:text-2xl font-medium text-[#263746] leading-relaxed">
               &ldquo;{latestReflection.verse}&rdquo;
             </blockquote>
@@ -430,23 +448,71 @@ export default async function HomePage() {
           <div className="space-y-6">
             <SectionHeading
               eyebrow="Visit or Reach Us"
-              title="Connect with Bahrain Mar Thoma Parish"
+              title={settings.parishName || 'Bahrain Mar Thoma Parish'}
               subtitle="We welcome your prayers, enquiries, and fellowship."
             />
-            <div className="space-y-4 text-sm text-[#505B63]">
+            <div className="space-y-3.5 text-sm text-[#505B63]">
               <p className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-[#C5A46D] shrink-0" />
+                <MapPin className="w-5 h-5 text-[#C5A46D] shrink-0 mt-0.5" />
                 <span>{settings.address}</span>
               </p>
               <p className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-[#C5A46D] shrink-0" />
                 <span>{settings.phone}</span>
               </p>
+              {settings.alternatePhone && (
+                <p className="flex items-center gap-3">
+                  <Phone className="w-5 h-5 text-[#C5A46D] shrink-0" />
+                  <span>{settings.alternatePhone}</span>
+                </p>
+              )}
               <p className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-[#C5A46D] shrink-0" />
                 <span>{settings.email}</span>
               </p>
+              {settings.officeHours && (
+                <p className="flex items-start gap-3">
+                  <Clock className="w-5 h-5 text-[#C5A46D] shrink-0 mt-0.5" />
+                  <span>{settings.officeHours}</span>
+                </p>
+              )}
             </div>
+
+            {(settings.facebookUrl || settings.instagramUrl || settings.youtubeUrl) && (
+              <div className="flex items-center gap-3 pt-1">
+                {settings.facebookUrl && (
+                  <a
+                    href={settings.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-md border border-gray-200 text-xs font-medium text-[#263746] hover:border-[#C5A46D] hover:text-[#C5A46D] transition-colors"
+                  >
+                    Facebook
+                  </a>
+                )}
+                {settings.instagramUrl && (
+                  <a
+                    href={settings.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-md border border-gray-200 text-xs font-medium text-[#263746] hover:border-[#C5A46D] hover:text-[#C5A46D] transition-colors"
+                  >
+                    Instagram
+                  </a>
+                )}
+                {settings.youtubeUrl && (
+                  <a
+                    href={settings.youtubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-md border border-gray-200 text-xs font-medium text-[#263746] hover:border-[#C5A46D] hover:text-[#C5A46D] transition-colors"
+                  >
+                    YouTube
+                  </a>
+                )}
+              </div>
+            )}
+
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/contact"
@@ -459,15 +525,16 @@ export default async function HomePage() {
                   href={settings.googleMapsLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-6 py-3 rounded-md border border-gray-300 text-sm font-medium text-[#263746] hover:bg-[#FAFAF8] transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-md border border-gray-300 text-sm font-medium text-[#263746] hover:border-[#C5A46D] hover:bg-[#FAFAF8] transition-colors"
                 >
-                  Open in Google Maps
+                  <MapPin className="w-4 h-4 text-[#C5A46D]" />
+                  Get Directions
                 </a>
               )}
             </div>
           </div>
 
-          <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#F1F2F0] border border-gray-200">
+          <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#F1F2F0] border border-gray-200 shadow-sm">
             {settings.googleMapsEmbedUrl ? (
               <iframe
                 src={settings.googleMapsEmbedUrl}
@@ -475,14 +542,25 @@ export default async function HomePage() {
                 loading="lazy"
                 title="Bahrain Mar Thoma Parish Location"
                 referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
               />
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-2">
                 <MapPin className="w-8 h-8 text-[#C5A46D]" />
                 <p className="text-sm font-medium text-[#263746]">
-                  Kingdom of Bahrain
+                  {settings.parishName || 'Bahrain Mar Thoma Parish'}
                 </p>
-                <p className="text-xs text-[#505B63]">{settings.address}</p>
+                <p className="text-xs text-[#505B63] max-w-xs">{settings.address}</p>
+                {settings.googleMapsLink && (
+                  <a
+                    href={settings.googleMapsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-[#C5A46D] hover:underline pt-1"
+                  >
+                    View on Google Maps →
+                  </a>
+                )}
               </div>
             )}
           </div>

@@ -22,6 +22,16 @@ export async function GET() {
   }
 }
 
+function isValidHttpUrl(value) {
+  if (!value) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export async function PUT(request) {
   const { admin, errorResponse } = await requireAdmin(['super_admin', 'admin']);
   if (errorResponse) return errorResponse;
@@ -31,6 +41,19 @@ export async function PUT(request) {
     const body = await request.json();
     delete body._id;
     delete body.key;
+
+    if (!isValidHttpUrl(body.googleMapsEmbedUrl)) {
+      return NextResponse.json(
+        { error: 'Google Maps Embed URL must be a valid http(s) URL.' },
+        { status: 400 }
+      );
+    }
+    if (!isValidHttpUrl(body.googleMapsLink)) {
+      return NextResponse.json(
+        { error: 'Google Maps Directions URL must be a valid http(s) URL.' },
+        { status: 400 }
+      );
+    }
 
     const updated = await WebsiteSettings.findOneAndUpdate(
       { key: 'main' },

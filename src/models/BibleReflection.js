@@ -14,12 +14,15 @@ const BibleReflectionSchema = new mongoose.Schema(
       enum: ['daily_verse', 'reflection', 'sermon'],
       default: 'reflection',
     },
+    isFeatured: { type: Boolean, default: false },
+    displayOrder: { type: Number, default: 0 },
     isPublished: { type: Boolean, default: true },
   },
   { timestamps: true, collection: 'bibleReflections' }
 );
 
 BibleReflectionSchema.index({ date: -1, isPublished: 1 });
+BibleReflectionSchema.index({ isFeatured: -1, displayOrder: 1, date: -1, isPublished: 1 });
 
 export default mongoose.models.BibleReflection ||
   mongoose.model('BibleReflection', BibleReflectionSchema);

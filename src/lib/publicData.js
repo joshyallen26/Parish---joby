@@ -24,7 +24,10 @@ const DEFAULT_SETTINGS = {
   logoUrl: '',
   address: 'Building 45, Road 1901, Block 319, Manama, Kingdom of Bahrain',
   phone: '+973 1700 0000',
+  alternatePhone: '',
   email: 'parish@bahrainmarthomaparish.org',
+  officeHours: '',
+  tickerEnabled: true,
   googleMapsEmbedUrl: '',
   googleMapsLink: 'https://maps.google.com/?q=Manama+Bahrain',
   facebookUrl: '',
@@ -51,10 +54,18 @@ function serialize(data) {
 export async function getWebsiteSettings() {
   try {
     await connectDB();
-    const settings = await WebsiteSettings.findOne({ key: 'main' }).lean();
-    return serialize({ ...DEFAULT_SETTINGS, ...(settings || {}) });
-  } catch {
-    return DEFAULT_SETTINGS;
+    const [settings, liveStream] = await Promise.all([
+      WebsiteSettings.findOne({ key: 'main' }).lean(),
+      LiveStream.exists({ isPublished: true, isLive: true }),
+    ]);
+    return serialize({
+      ...DEFAULT_SETTINGS,
+      ...(settings || {}),
+      isLiveActive: Boolean(liveStream),
+    });
+  } catch (err) {
+    console.warn('getHomePageData warning:', err?.message || err);
+    return { ...DEFAULT_SETTINGS, isLiveActive: false };
   }
 }
 
@@ -72,8 +83,10 @@ export async function getHomePageData() {
       vicarProfile,
       upcomingEvents,
       announcements,
+      tickerAnnouncements,
       latestReflection,
       galleryItems,
+      liveStream,
     ] = await Promise.all([
       WebsiteSettings.findOne({ key: 'main' }).lean(),
       Banner.find({ isActive: true }).sort({ order: 1, createdAt: -1 }).lean(),
@@ -81,7 +94,7 @@ export async function getHomePageData() {
       Ministry.find({ isPublished: true, isFeatured: true }).sort({ order: 1 }).limit(6).lean(),
       Message.findOne({ isPublished: true, category: 'vicar_message' }).sort({ date: -1 }).lean(),
       Leadership.findOne({ isPublished: true, category: 'vicar' }).sort({ order: 1 }).lean(),
-      Event.find({ isPublished: true, date: { $gte: new Date(now.setHours(0, 0, 0, 0)) } })
+      Event.find({ isPublished: true, date: { $gte: new Date(new Date().setHours(0, 0, 0, 0)) } })
         .sort({ date: 1 })
         .limit(3)
         .lean(),
@@ -92,12 +105,35 @@ export async function getHomePageData() {
         .sort({ priority: -1, publishDate: -1 })
         .limit(4)
         .lean(),
-      BibleReflection.findOne({ isPublished: true }).sort({ date: -1 }).lean(),
+      Announcement.find({
+        isPublished: true,
+        showInTicker: true,
+        $or: [{ publishDate: null }, { publishDate: { $lte: new Date() } }],
+        $and: [
+          {
+            $or: [
+              { expiryDate: null },
+              { expiryDate: { $gte: new Date(new Date().setHours(0, 0, 0, 0)) } },
+            ],
+          },
+        ],
+      })
+        .sort({ displayOrder: 1, priority: -1, publishDate: -1 })
+        .limit(12)
+        .lean(),
+      BibleReflection.findOne({ isPublished: true })
+        .sort({ isFeatured: -1, displayOrder: 1, date: -1 })
+        .lean(),
       GalleryItem.find({ isPublished: true, type: 'image' }).sort({ createdAt: -1 }).limit(6).lean(),
+      LiveStream.exists({ isPublished: true, isLive: true }),
     ]);
 
     return serialize({
-      settings: { ...DEFAULT_SETTINGS, ...(settingsDoc || {}) },
+      settings: {
+        ...DEFAULT_SETTINGS,
+        ...(settingsDoc || {}),
+        isLiveActive: Boolean(liveStream),
+      },
       banners,
       schedules,
       ministries,
@@ -105,12 +141,14 @@ export async function getHomePageData() {
       vicarProfile,
       upcomingEvents,
       announcements,
+      tickerAnnouncements,
       latestReflection,
       galleryItems,
     });
-  } catch {
+  } catch (err) {
+    console.warn('getHomePageData warning:', err?.message || err);
     return {
-      settings: DEFAULT_SETTINGS,
+      settings: { ...DEFAULT_SETTINGS, isLiveActive: false },
       banners: [],
       schedules: [],
       ministries: [],
@@ -118,6 +156,7 @@ export async function getHomePageData() {
       vicarProfile: null,
       upcomingEvents: [],
       announcements: [],
+      tickerAnnouncements: [],
       latestReflection: null,
       galleryItems: [],
     };
@@ -206,7 +245,8 @@ export async function getGalleryData() {
       GalleryItem.find({ isPublished: true }).populate('album', 'title slug').sort({ order: 1, createdAt: -1 }).lean(),
     ]);
     return serialize({ albums, items });
-  } catch {
+  } catch (err) {
+    console.warn('getHomePageData warning:', err?.message || err);
     return { albums: [], items: [] };
   }
 }
@@ -224,7 +264,9 @@ export async function getMessagesList() {
 export async function getReflectionsList() {
   try {
     await connectDB();
-    const items = await BibleReflection.find({ isPublished: true }).sort({ date: -1 }).lean();
+    const items = await BibleReflection.find({ isPublished: true })
+      .sort({ isFeatured: -1, displayOrder: 1, date: -1 })
+      .lean();
     return serialize(items);
   } catch {
     return [];

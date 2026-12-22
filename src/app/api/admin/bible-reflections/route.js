@@ -5,7 +5,7 @@ const handlers = createCrudHandlers({
   Model: BibleReflection,
   moduleName: 'bibleReflections',
   searchFields: ['title', 'verse', 'reference', 'author'],
-  defaultSort: { date: -1 },
+  defaultSort: { isFeatured: -1, displayOrder: 1, date: -1 },
   revalidatePaths: ['/', '/word-of-god'],
 });
 

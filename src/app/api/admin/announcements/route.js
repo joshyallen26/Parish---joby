@@ -4,8 +4,8 @@ import { Announcement } from '@/models';
 const handlers = createCrudHandlers({
   Model: Announcement,
   moduleName: 'announcements',
-  searchFields: ['title', 'description'],
-  defaultSort: { publishDate: -1 },
+  searchFields: ['title', 'description', 'category'],
+  defaultSort: { displayOrder: 1, publishDate: -1 },
   revalidatePaths: ['/'],
 });
 

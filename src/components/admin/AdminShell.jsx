@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   Home,
+  Clock,
   FileText,
   Users,
   HeartHandshake,
@@ -32,11 +33,12 @@ import {
 const NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/homepage', label: 'Homepage Management', icon: Home },
+  { href: '/admin/homepage?tab=schedules', label: 'Worship Schedules', icon: Clock },
+  { href: '/admin/announcements', label: 'Announcements & Ticker', icon: Megaphone },
   { href: '/admin/pages', label: 'About & History', icon: FileText },
   { href: '/admin/leadership', label: 'Parish Leadership', icon: Users },
   { href: '/admin/ministries', label: 'Ministries', icon: HeartHandshake },
   { href: '/admin/events', label: 'Events', icon: CalendarDays },
-  { href: '/admin/announcements', label: 'Announcements', icon: Megaphone },
   { href: '/admin/word-of-god', label: 'Word of God', icon: BookOpen },
   { href: '/admin/messages', label: 'Messages', icon: MessageSquareQuote },
   { href: '/admin/gallery', label: 'Gallery', icon: ImageIcon },
@@ -45,8 +47,8 @@ const NAV_ITEMS = [
   { href: '/admin/parish-forms', label: 'Parish Forms', icon: FileDown },
   { href: '/admin/calendar', label: 'Church Calendar', icon: Calendar },
   { href: '/admin/watch-live', label: 'Watch Live', icon: Radio },
-  { href: '/admin/enquiries', label: 'Contact Management', icon: Mail },
-  { href: '/admin/settings', label: 'Website Settings', icon: Settings },
+  { href: '/admin/enquiries', label: 'Contact Enquiries', icon: Mail },
+  { href: '/admin/settings', label: 'Contact & Website Settings', icon: Settings },
   { href: '/admin/users', label: 'Admin Users', icon: UserCog, superAdminOnly: true },
   { href: '/admin/audit-logs', label: 'Audit Logs', icon: ClipboardList },
 ];

@@ -1,10 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import ResourceManager from '@/components/admin/ResourceManager';
 
-export default function HomepageManagementPage() {
-  const [tab, setTab] = useState('banners');
+function HomepageManagementContent() {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'schedules' ? 'schedules' : 'banners';
+  const [tab, setTab] = useState(initialTab);
+  const [previewSchedules, setPreviewSchedules] = useState([]);
+
+  useEffect(() => {
+    const paramTab = searchParams.get('tab');
+    if (paramTab === 'schedules' || paramTab === 'banners') {
+      setTab(paramTab);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (tab !== 'schedules') return;
+    fetch('/api/admin/worship-schedules?status=published&limit=20')
+      .then((r) => r.json())
+      .then((d) => {
+        const active = (d.items || []).filter((s) => s.showOnHomepage !== false);
+        setPreviewSchedules(active.slice(0, 3));
+      })
+      .catch(() => {});
+  }, [tab]);
 
   return (
     <div className="space-y-6">
@@ -56,28 +78,89 @@ export default function HomepageManagementPage() {
       )}
 
       {tab === 'schedules' && (
-        <ResourceManager
-          title="Worship & Service Schedules"
-          description="Manage Holy Communion, Sunday Worship, and Prayer Meeting timings."
-          endpoint="/api/admin/worship-schedules"
-          columns={[
-            { key: 'order', label: 'Order' },
-            { key: 'serviceName', label: 'Service Name' },
-            { key: 'day', label: 'Day' },
-            { key: 'time', label: 'Time' },
-            { key: 'location', label: 'Location' },
-          ]}
-          fields={[
-            { name: 'serviceName', label: 'Service Name', required: true },
-            { name: 'day', label: 'Day', required: true, placeholder: 'e.g. Friday / Sunday' },
-            { name: 'time', label: 'Time', required: true, placeholder: 'e.g. 7:30 AM' },
-            { name: 'location', label: 'Location', defaultValue: 'Main Sanctuary' },
-            { name: 'description', label: 'Optional Description', type: 'textarea', rows: 2 },
-            { name: 'order', label: 'Display Order', type: 'number', defaultValue: 0 },
-            { name: 'isPublished', label: 'Published', type: 'checkbox', defaultValue: true },
-          ]}
-        />
+        <div className="space-y-6">
+          {/* Homepage Floating Box Preview */}
+          <div className="bg-[#263746] rounded-xl p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#C5A46D]">
+                Homepage Hero Floating Box Preview
+              </p>
+              <p className="text-xs text-white/75">
+                Displays up to 3 published schedules with &ldquo;Show on Homepage&rdquo; enabled.
+              </p>
+            </div>
+            <div className="w-full sm:w-[320px] bg-white/10 backdrop-blur-md border border-white/15 rounded-lg px-4 py-3">
+              <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C5A46D]">
+                  Worship Timings
+                </span>
+              </div>
+              {previewSchedules.length === 0 ? (
+                <p className="text-xs text-white/60 py-2">
+                  No active homepage schedules selected.
+                </p>
+              ) : (
+                <div className="divide-y divide-white/10">
+                  {previewSchedules.map((item) => (
+                    <div key={item._id} className="py-2 flex items-start gap-3">
+                      <span className="w-[68px] shrink-0 text-xs font-semibold text-[#C5A46D]">
+                        {item.time}
+                      </span>
+                      <div className="border-l border-white/15 pl-3 min-w-0">
+                        <p className="text-xs font-medium text-white truncate">{item.serviceName}</p>
+                        <p className="text-[11px] text-white/70">{item.day}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <ResourceManager
+            title="Worship & Service Schedules"
+            description="Manage Holy Communion, Sunday Worship, and Prayer Meeting timings."
+            endpoint="/api/admin/worship-schedules"
+            columns={[
+              { key: 'order', label: 'Order' },
+              { key: 'serviceName', label: 'Service Name' },
+              { key: 'day', label: 'Day' },
+              { key: 'time', label: 'Time' },
+              {
+                key: 'showOnHomepage',
+                label: 'Hero Box',
+                render: (i) =>
+                  i.showOnHomepage !== false ? (
+                    <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#C5A46D]/20 text-[#263746]">
+                      Shown
+                    </span>
+                  ) : (
+                    <span className="text-xs text-gray-400">Hidden</span>
+                  ),
+              },
+            ]}
+            fields={[
+              { name: 'serviceName', label: 'Service Name', required: true },
+              { name: 'category', label: 'Category / Label', defaultValue: 'Holy Communion', placeholder: 'e.g. Holy Communion, Prayer Meeting' },
+              { name: 'day', label: 'Day', required: true, placeholder: 'e.g. Friday / Sunday' },
+              { name: 'time', label: 'Time', required: true, placeholder: 'e.g. 07:30 AM' },
+              { name: 'location', label: 'Location', defaultValue: 'Main Sanctuary' },
+              { name: 'description', label: 'Optional Description', type: 'textarea', rows: 2 },
+              { name: 'order', label: 'Display Order', type: 'number', defaultValue: 0 },
+              { name: 'showOnHomepage', label: 'Show in Homepage Floating Box', type: 'checkbox', defaultValue: true },
+              { name: 'isPublished', label: 'Published', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        </div>
       )}
     </div>
+  );
+}
+
+export default function HomepageManagementPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-[#505B63]">Loading homepage management...</p>}>
+      <HomepageManagementContent />
+    </Suspense>
   );
 }
