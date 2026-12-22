@@ -22,7 +22,7 @@ if (fs.existsSync(envPath)) {
 const MONGODB_URI = process.env.MONGODB_URI;
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'superadmin';
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME;
 
 if (!MONGODB_URI) {
   console.error('Error: MONGODB_URI is not set in environment or .env.local');
@@ -36,7 +36,7 @@ async function runSeed() {
   const db = mongoose.connection.db;
 
   // 1. Seed Super Admin if credentials are provided
-  if (ADMIN_EMAIL && ADMIN_PASSWORD) {
+  if (ADMIN_EMAIL && ADMIN_PASSWORD && ADMIN_USERNAME) {
     const existing = await db.collection('admins').findOne({
       $or: [{ email: ADMIN_EMAIL.toLowerCase() }, { username: ADMIN_USERNAME.toLowerCase() }],
     });
