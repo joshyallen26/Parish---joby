@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
+import connectDB from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { uploadBufferToCloudinary } from '@/lib/cloudinary';
 import { recordAuditLog } from '@/lib/audit';
+import { Media } from '@/models';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const ALLOWED_DOC_TYPES = [
@@ -45,33 +46,44 @@ export async function POST(request) {
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+    const safeFolder = String(folder).replace(/[^a-zA-Z0-9/_-]/g, '');
+    const resourceType = isImage ? 'image' : 'raw';
 
-    const result = await uploadBufferToCloudinary(buffer, {
-      folder: String(folder).replace(/[^a-zA-Z0-9/_-]/g, ''),
-      resourceType: isImage ? 'image' : 'raw',
-      filename: file.name,
+    await connectDB();
+    const media = await Media.create({
+      filename: file.name || 'upload',
+      mimeType: file.type,
+      size: file.size,
+      folder: safeFolder,
+      resourceType,
+      data: buffer,
+      uploadedBy: admin._id,
     });
+
+    const id = media._id.toString();
+    const url = `/api/media/${id}`;
+    const ext = file.name?.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
 
     await recordAuditLog({
       admin,
       action: 'UPLOAD',
       module: 'media',
-      targetId: result.publicId,
+      targetId: id,
       details: `Uploaded file ${file.name} (${file.type})`,
       request,
     });
 
     return NextResponse.json({
-      url: result.url,
-      publicId: result.publicId,
-      format: result.format,
-      bytes: result.bytes,
-      resourceType: result.resourceType,
+      url,
+      publicId: id,
+      format: ext,
+      bytes: file.size,
+      resourceType,
     });
   } catch (err) {
     console.error('Upload error:', err);
     return NextResponse.json(
-      { error: err.message || 'File upload failed. Verify Cloudinary configuration.' },
+      { error: err.message || 'File upload failed.' },
       { status: 500 }
     );
   }

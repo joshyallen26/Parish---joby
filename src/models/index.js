@@ -18,3 +18,4 @@ export { default as LiveStream } from './LiveStream';
 export { default as ContactEnquiry } from './ContactEnquiry';
 export { default as WebsiteSettings } from './WebsiteSettings';
 export { default as AuditLog } from './AuditLog';
+export { default as Media } from './Media';
