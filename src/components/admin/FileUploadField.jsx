@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Upload, X, FileText, Loader2 } from 'lucide-react';
+import { Upload, X, FileText, Loader2, FolderOpen } from 'lucide-react';
+import MediaPickerModal from './MediaPickerModal';
 
 export default function FileUploadField({
   label,
@@ -13,6 +14,7 @@ export default function FileUploadField({
 }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   async function handleFileSelect(e) {
     const file = e.target.files?.[0];
@@ -56,36 +58,47 @@ export default function FileUploadField({
           placeholder={isDocument ? 'Document URL or upload file...' : 'Image URL or upload file...'}
           className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
         />
-        <label className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#263746] text-white text-sm font-medium cursor-pointer hover:bg-[#1d2a36] transition shrink-0">
-          {uploading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Uploading...
-            </>
-          ) : (
-            <>
-              <Upload className="w-4 h-4" />
-              Upload
-            </>
-          )}
-          <input
-            type="file"
-            accept={accept}
-            onChange={handleFileSelect}
-            disabled={uploading}
-            className="hidden"
-          />
-        </label>
-        {value && (
+        <div className="flex items-center gap-2 shrink-0">
+          <label className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#263746] text-white text-sm font-medium cursor-pointer hover:bg-[#1d2a36] transition">
+            {uploading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Uploading...
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4" />
+                Upload
+              </>
+            )}
+            <input
+              type="file"
+              accept={accept}
+              onChange={handleFileSelect}
+              disabled={uploading}
+              className="hidden"
+            />
+          </label>
           <button
             type="button"
-            onClick={() => onChange('')}
-            className="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-100"
-            title="Clear"
+            onClick={() => setPickerOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-300 text-[#263746] text-sm font-medium hover:bg-[#FAFAF8] transition"
+            title="Choose from Media Library"
           >
-            <X className="w-4 h-4" />
+            <FolderOpen className="w-4 h-4 text-[#C5A46D]" />
+            Library
           </button>
-        )}
+          {value && (
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              className="px-2.5 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-100"
+              title="Clear"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {error && <p className="text-xs text-red-600">{error}</p>}
@@ -108,6 +121,13 @@ export default function FileUploadField({
           View uploaded document
         </a>
       )}
+
+      <MediaPickerModal
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        resourceType={isDocument ? 'all' : 'image'}
+        onSelect={(item) => onChange(item.url)}
+      />
     </div>
   );
 }

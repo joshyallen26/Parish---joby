@@ -19,7 +19,8 @@ export default function AdminParishFormsPage() {
         { name: 'category', label: 'Category (e.g. Membership, Sacraments, General)', defaultValue: 'General' },
         { name: 'fileType', label: 'File Type (e.g. PDF, DOCX)', defaultValue: 'PDF' },
         { name: 'description', label: 'Description', type: 'textarea', rows: 3 },
-        { name: 'fileUrl', label: 'Form File Upload', type: 'document', required: true },
+        { name: 'fileUrl', label: 'Form File Upload', type: 'document' },
+        { name: 'externalUrl', label: 'Optional External Form Link (URL)' },
         { name: 'isPublished', label: 'Published', type: 'checkbox', defaultValue: true },
       ]}
     />

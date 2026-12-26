@@ -1,8 +1,9 @@
 import { MapPin, Phone, Mail, Clock, ExternalLink } from 'lucide-react';
-import { getWebsiteSettings } from '@/lib/publicData';
+import { getPageBySlug, getWebsiteSettings } from '@/lib/publicData';
 import PublicLayout from '@/components/public/PublicLayout';
 import PageHero from '@/components/public/PageHero';
 import ContactForm from '@/components/public/ContactForm';
+import PageSectionsRenderer from '@/components/public/PageSectionsRenderer';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,14 +13,20 @@ export const metadata = {
 };
 
 export default async function ContactPage() {
-  const settings = await getWebsiteSettings();
+  const [settings, cmsPage] = await Promise.all([
+    getWebsiteSettings(),
+    getPageBySlug('contact'),
+  ]);
 
   return (
     <PublicLayout settings={settings}>
       <PageHero
-        eyebrow="Get in Touch"
-        title="Contact Us"
-        subtitle="We welcome your prayers, enquiries, and visits to Bahrain Mar Thoma Parish."
+        eyebrow={cmsPage?.eyebrow || 'Get in Touch'}
+        title={cmsPage?.title || 'Contact Us'}
+        subtitle={
+          cmsPage?.subtitle ||
+          'We welcome your prayers, enquiries, and visits to Bahrain Mar Thoma Parish.'
+        }
       />
 
       <section className="py-16 bg-[#FAFAF8]">
@@ -123,6 +130,8 @@ export default async function ContactPage() {
           </div>
         </div>
       </section>
+
+      <PageSectionsRenderer sections={cmsPage?.sections} />
     </PublicLayout>
   );
 }

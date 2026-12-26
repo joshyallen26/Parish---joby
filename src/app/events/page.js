@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { Calendar, Clock, MapPin } from 'lucide-react';
-import { getEventsList, getWebsiteSettings } from '@/lib/publicData';
+import { getEventsList, getPageBySlug, getWebsiteSettings } from '@/lib/publicData';
 import { formatDate } from '@/lib/utils';
 import PublicLayout from '@/components/public/PublicLayout';
 import PageHero from '@/components/public/PageHero';
 import SectionHeading from '@/components/public/SectionHeading';
+import PageSectionsRenderer from '@/components/public/PageSectionsRenderer';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,9 +15,10 @@ export const metadata = {
 };
 
 export default async function EventsPage() {
-  const [settings, events] = await Promise.all([
+  const [settings, events, cmsPage] = await Promise.all([
     getWebsiteSettings(),
     getEventsList(),
+    getPageBySlug('events'),
   ]);
 
   const startOfToday = new Date();
@@ -79,9 +81,12 @@ export default async function EventsPage() {
   return (
     <PublicLayout settings={settings}>
       <PageHero
-        eyebrow="Gatherings & Celebrations"
-        title="Parish Events"
-        subtitle="Upcoming worship services, conventions, ministry programmes, and past parish highlights."
+        eyebrow={cmsPage?.eyebrow || 'Gatherings & Celebrations'}
+        title={cmsPage?.title || 'Parish Events'}
+        subtitle={
+          cmsPage?.subtitle ||
+          'Upcoming worship services, conventions, ministry programmes, and past parish highlights.'
+        }
       />
 
       <section className="py-16 bg-[#FAFAF8]">
@@ -103,6 +108,8 @@ export default async function EventsPage() {
           )}
         </div>
       </section>
+
+      <PageSectionsRenderer sections={cmsPage?.sections} />
     </PublicLayout>
   );
 }

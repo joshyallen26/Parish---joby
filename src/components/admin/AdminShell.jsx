@@ -28,29 +28,53 @@ import {
   Menu,
   X,
   ExternalLink,
+  Navigation,
+  FolderOpen,
 } from 'lucide-react';
 
-const NAV_ITEMS = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/homepage', label: 'Homepage Management', icon: Home },
-  { href: '/admin/homepage?tab=schedules', label: 'Worship Schedules', icon: Clock },
-  { href: '/admin/announcements', label: 'Announcements & Ticker', icon: Megaphone },
-  { href: '/admin/pages', label: 'About & History', icon: FileText },
-  { href: '/admin/leadership', label: 'Parish Leadership', icon: Users },
-  { href: '/admin/ministries', label: 'Ministries', icon: HeartHandshake },
-  { href: '/admin/events', label: 'Events', icon: CalendarDays },
-  { href: '/admin/word-of-god', label: 'Word of God', icon: BookOpen },
-  { href: '/admin/messages', label: 'Messages', icon: MessageSquareQuote },
-  { href: '/admin/gallery', label: 'Gallery', icon: ImageIcon },
-  { href: '/admin/members', label: 'Member Zone', icon: ShieldCheck },
-  { href: '/admin/newsletters', label: 'Newsletters', icon: Newspaper },
-  { href: '/admin/parish-forms', label: 'Parish Forms', icon: FileDown },
-  { href: '/admin/calendar', label: 'Church Calendar', icon: Calendar },
-  { href: '/admin/watch-live', label: 'Watch Live', icon: Radio },
-  { href: '/admin/enquiries', label: 'Contact Enquiries', icon: Mail },
-  { href: '/admin/settings', label: 'Contact & Website Settings', icon: Settings },
-  { href: '/admin/users', label: 'Admin Users', icon: UserCog, superAdminOnly: true },
-  { href: '/admin/audit-logs', label: 'Audit Logs', icon: ClipboardList },
+const NAV_GROUPS = [
+  {
+    title: 'Website Management',
+    items: [
+      { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/admin/pages', label: 'Page Content', icon: FileText },
+      { href: '/admin/navigation', label: 'Navigation Menus', icon: Navigation },
+      { href: '/admin/media', label: 'Media Library', icon: FolderOpen },
+      { href: '/admin/homepage', label: 'Homepage Management', icon: Home },
+      { href: '/admin/announcements', label: 'Announcements & Ticker', icon: Megaphone },
+    ],
+  },
+  {
+    title: 'Parish Management',
+    items: [
+      { href: '/admin/homepage?tab=schedules', label: 'Worship Schedules', icon: Clock },
+      { href: '/admin/events', label: 'Events', icon: CalendarDays },
+      { href: '/admin/ministries', label: 'Ministries', icon: HeartHandshake },
+      { href: '/admin/leadership', label: 'Leadership & Office Bearers', icon: Users },
+      { href: '/admin/word-of-god', label: 'Word of God', icon: BookOpen },
+      { href: '/admin/messages', label: 'Messages', icon: MessageSquareQuote },
+      { href: '/admin/gallery', label: 'Gallery', icon: ImageIcon },
+      { href: '/admin/watch-live', label: 'Watch Live', icon: Radio },
+    ],
+  },
+  {
+    title: 'Member Zone Management',
+    items: [
+      { href: '/admin/newsletters', label: 'Parish Newsletters', icon: Newspaper },
+      { href: '/admin/parish-forms', label: 'Parish Forms', icon: FileDown },
+      { href: '/admin/calendar', label: 'Church Calendar', icon: Calendar },
+      { href: '/admin/members', label: 'Member Directory', icon: ShieldCheck },
+    ],
+  },
+  {
+    title: 'Website Settings',
+    items: [
+      { href: '/admin/enquiries', label: 'Contact Enquiries', icon: Mail },
+      { href: '/admin/settings', label: 'Contact, Maps & Settings', icon: Settings },
+      { href: '/admin/users', label: 'Admin Users', icon: UserCog, superAdminOnly: true },
+      { href: '/admin/audit-logs', label: 'Audit Logs', icon: ClipboardList },
+    ],
+  },
 ];
 
 export default function AdminShell({ admin, children }) {
@@ -64,9 +88,12 @@ export default function AdminShell({ admin, children }) {
     router.refresh();
   }
 
-  const visibleNav = NAV_ITEMS.filter(
-    (item) => !item.superAdminOnly || admin?.role === 'super_admin'
-  );
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter(
+      (item) => !item.superAdminOnly || admin?.role === 'super_admin'
+    ),
+  })).filter((g) => g.items.length > 0);
 
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-[#263746] flex">
@@ -103,30 +130,38 @@ export default function AdminShell({ admin, children }) {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          {visibleNav.map((item) => {
-            const Icon = item.icon;
-            const active =
-              item.href === '/admin'
-                ? pathname === '/admin'
-                : pathname.startsWith(item.href);
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+          {visibleGroups.map((group) => (
+            <div key={group.title} className="space-y-1">
+              <p className="px-3 text-[10px] font-semibold uppercase tracking-widest text-[#C5A46D]/80">
+                {group.title}
+              </p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const cleanHref = item.href.split('?')[0];
+                const active =
+                  item.href === '/admin'
+                    ? pathname === '/admin'
+                    : pathname === cleanHref && !item.href.includes('?');
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                  active
-                    ? 'bg-[#C5A46D] text-[#263746] font-semibold'
-                    : 'text-white/80 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                      active
+                        ? 'bg-[#C5A46D] text-[#263746] font-semibold'
+                        : 'text-white/80 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-3">

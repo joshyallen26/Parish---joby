@@ -23,7 +23,9 @@ export default function AdminMembersPage() {
         { name: 'area', label: 'Prayer Group / Area' },
         { name: 'membershipId', label: 'Membership ID' },
         { name: 'password', label: 'Member Zone Password (leave blank to keep existing)', type: 'password' },
-        { name: 'isDirectoryVisible', label: 'Show in Member Directory', type: 'checkbox', defaultValue: false },
+        { name: 'isDirectoryVisible', label: 'Show in Public Member Directory', type: 'checkbox', defaultValue: false },
+        { name: 'showPhonePublic', label: 'Allow Phone Number in Public Directory', type: 'checkbox', defaultValue: false },
+        { name: 'showEmailPublic', label: 'Allow Email in Public Directory', type: 'checkbox', defaultValue: false },
         { name: 'isActive', label: 'Active Account', type: 'checkbox', defaultValue: true },
       ]}
     />

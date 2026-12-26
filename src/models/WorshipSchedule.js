@@ -5,6 +5,7 @@ const WorshipScheduleSchema = new mongoose.Schema(
     serviceName: { type: String, required: true, trim: true },
     day: { type: String, required: true, trim: true },
     time: { type: String, required: true, trim: true },
+    venue: { type: String, default: '', trim: true },
     location: { type: String, default: 'Main Sanctuary', trim: true },
     description: { type: String, default: '' },
     category: { type: String, default: 'Holy Communion', trim: true },

@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { getMinistriesList, getWebsiteSettings } from '@/lib/publicData';
+import { getMinistriesList, getPageBySlug, getWebsiteSettings } from '@/lib/publicData';
 import PublicLayout from '@/components/public/PublicLayout';
 import PageHero from '@/components/public/PageHero';
+import PageSectionsRenderer from '@/components/public/PageSectionsRenderer';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,17 +13,21 @@ export const metadata = {
 };
 
 export default async function MinistriesPage() {
-  const [settings, ministries] = await Promise.all([
+  const [settings, ministries, cmsPage] = await Promise.all([
     getWebsiteSettings(),
     getMinistriesList(),
+    getPageBySlug('ministries'),
   ]);
 
   return (
     <PublicLayout settings={settings}>
       <PageHero
-        eyebrow="Fellowship & Outreach"
-        title="Parish Ministries"
-        subtitle="Serving God and community across every age group through worship, study, music, and mission."
+        eyebrow={cmsPage?.eyebrow || 'Fellowship & Outreach'}
+        title={cmsPage?.title || 'Parish Ministries'}
+        subtitle={
+          cmsPage?.subtitle ||
+          'Serving God and community across every age group through worship, study, music, and mission.'
+        }
       />
 
       <section className="py-16 bg-[#FAFAF8]">
@@ -62,6 +67,8 @@ export default async function MinistriesPage() {
           )}
         </div>
       </section>
+
+      <PageSectionsRenderer sections={cmsPage?.sections} />
     </PublicLayout>
   );
 }

@@ -29,7 +29,7 @@ export default function FlashAnnouncementTicker({ items = [], enabled = true }) 
     );
 
     return (
-      <span key={`${item._id || idx}-${suffix}`} className="inline-flex items-center">
+      <span key={`${item._id || 'item'}-${idx}-${suffix}`} className="inline-flex items-center">
         {item.link ? (
           item.link.startsWith('http') ? (
             <a
@@ -55,18 +55,26 @@ export default function FlashAnnouncementTicker({ items = [], enabled = true }) 
     );
   };
 
+  // Ensure enough copies so even 1-2 short announcements fill wide screens seamlessly
+  const baseList =
+    items.length === 1
+      ? [...items, ...items, ...items, ...items]
+      : items.length === 2
+      ? [...items, ...items]
+      : items;
+
   return (
     <div
-      className="mt-[4.5rem] w-full bg-[#263746] text-white border-b border-white/10 h-[30px] sm:h-[34px] flex items-center overflow-hidden ticker-wrapper"
+      className="relative z-30 mt-[4.5rem] w-full bg-[#263746] text-white border-b border-white/10 h-[30px] sm:h-[34px] flex items-center overflow-hidden ticker-wrapper"
       role="region"
       aria-label="Parish Flash Announcements"
     >
       <div className="animate-ticker items-center text-[11px] sm:text-xs tracking-wide px-2">
         <div className="flex items-center">
-          {items.map((item, idx) => renderItem(item, idx, 'a'))}
+          {baseList.map((item, idx) => renderItem(item, idx, 'a'))}
         </div>
         <div className="flex items-center" aria-hidden="true">
-          {items.map((item, idx) => renderItem(item, idx, 'b'))}
+          {baseList.map((item, idx) => renderItem(item, idx, 'b'))}
         </div>
       </div>
     </div>

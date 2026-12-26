@@ -194,21 +194,25 @@ function WorshipBox({ schedules, hasMore }) {
       </div>
 
       <div className="divide-y divide-white/10">
-        {schedules.map((item) => (
-          <div key={item._id} className="py-2 first:pt-2 last:pb-0.5 flex items-start gap-3">
-            <span className="w-[68px] shrink-0 text-xs font-semibold text-[#C5A46D] tabular-nums leading-snug pt-0.5">
-              {item.time}
-            </span>
-            <div className="border-l border-white/15 pl-3 min-w-0">
-              <p className="text-xs font-medium text-white leading-snug truncate">
-                {item.serviceName}
-              </p>
-              <p className="text-[11px] text-white/70 leading-tight mt-0.5">
-                {item.day}
-              </p>
+        {schedules.map((item) => {
+          const venue = (item.venue || item.location || '').trim();
+          return (
+            <div key={item._id} className="py-2 first:pt-2 last:pb-0.5 flex items-start gap-3">
+              <span className="w-[68px] shrink-0 text-xs font-semibold text-[#C5A46D] tabular-nums leading-snug pt-0.5">
+                {item.time}
+              </span>
+              <div className="border-l border-white/15 pl-3 min-w-0">
+                <p className="text-xs font-medium text-white leading-snug truncate">
+                  {item.serviceName}
+                </p>
+                <p className="text-[11px] text-white/75 leading-tight mt-0.5 truncate">
+                  {item.day}
+                  {venue ? ` · ${venue}` : ''}
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

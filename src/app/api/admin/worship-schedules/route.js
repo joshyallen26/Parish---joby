@@ -4,7 +4,7 @@ import { WorshipSchedule } from '@/models';
 const handlers = createCrudHandlers({
   Model: WorshipSchedule,
   moduleName: 'worshipSchedules',
-  searchFields: ['serviceName', 'day', 'location'],
+  searchFields: ['serviceName', 'day', 'venue', 'location'],
   defaultSort: { order: 1 },
   revalidatePaths: ['/'],
 });

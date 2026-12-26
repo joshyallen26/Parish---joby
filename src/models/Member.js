@@ -17,6 +17,8 @@ const MemberSchema = new mongoose.Schema(
     passwordHash: { type: String, default: '' },
     isActive: { type: Boolean, default: true },
     isDirectoryVisible: { type: Boolean, default: false },
+    showPhonePublic: { type: Boolean, default: false },
+    showEmailPublic: { type: Boolean, default: false },
   },
   { timestamps: true, collection: 'members' }
 );

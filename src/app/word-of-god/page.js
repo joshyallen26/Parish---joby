@@ -1,8 +1,9 @@
 import { BookOpen } from 'lucide-react';
-import { getReflectionsList, getWebsiteSettings } from '@/lib/publicData';
+import { getPageBySlug, getReflectionsList, getWebsiteSettings } from '@/lib/publicData';
 import { formatDate } from '@/lib/utils';
 import PublicLayout from '@/components/public/PublicLayout';
 import PageHero from '@/components/public/PageHero';
+import PageSectionsRenderer from '@/components/public/PageSectionsRenderer';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,17 +13,21 @@ export const metadata = {
 };
 
 export default async function WordOfGodPage() {
-  const [settings, reflections] = await Promise.all([
+  const [settings, reflections, cmsPage] = await Promise.all([
     getWebsiteSettings(),
     getReflectionsList(),
+    getPageBySlug('word-of-god'),
   ]);
 
   return (
     <PublicLayout settings={settings}>
       <PageHero
-        eyebrow="Scripture & Meditation"
-        title="Word of God"
-        subtitle="Daily Bible verses, spiritual reflections, and sermon meditations to nourish your walk with Christ."
+        eyebrow={cmsPage?.eyebrow || 'Scripture & Meditation'}
+        title={cmsPage?.title || 'Word of God'}
+        subtitle={
+          cmsPage?.subtitle ||
+          'Daily Bible verses, spiritual reflections, and sermon meditations to nourish your walk with Christ.'
+        }
       />
 
       <section className="py-16 bg-[#FAFAF8]">
@@ -83,6 +88,8 @@ export default async function WordOfGodPage() {
           )}
         </div>
       </section>
+
+      <PageSectionsRenderer sections={cmsPage?.sections} />
     </PublicLayout>
   );
 }

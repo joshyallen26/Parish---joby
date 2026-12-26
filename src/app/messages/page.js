@@ -1,7 +1,8 @@
-import { getMessagesList, getWebsiteSettings } from '@/lib/publicData';
+import { getMessagesList, getPageBySlug, getWebsiteSettings } from '@/lib/publicData';
 import { formatDate } from '@/lib/utils';
 import PublicLayout from '@/components/public/PublicLayout';
 import PageHero from '@/components/public/PageHero';
+import PageSectionsRenderer from '@/components/public/PageSectionsRenderer';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,17 +12,21 @@ export const metadata = {
 };
 
 export default async function MessagesPage() {
-  const [settings, messages] = await Promise.all([
+  const [settings, messages, cmsPage] = await Promise.all([
     getWebsiteSettings(),
     getMessagesList(),
+    getPageBySlug('messages'),
   ]);
 
   return (
     <PublicLayout settings={settings}>
       <PageHero
-        eyebrow="Pastoral Desk"
-        title="Parish & Spiritual Messages"
-        subtitle="Pastoral letters, spiritual guidance, and important parish communications."
+        eyebrow={cmsPage?.eyebrow || 'Pastoral Desk'}
+        title={cmsPage?.title || 'Parish & Spiritual Messages'}
+        subtitle={
+          cmsPage?.subtitle ||
+          'Pastoral letters, spiritual guidance, and important parish communications.'
+        }
       />
 
       <section className="py-16 bg-[#FAFAF8]">
@@ -50,6 +55,8 @@ export default async function MessagesPage() {
           )}
         </div>
       </section>
+
+      <PageSectionsRenderer sections={cmsPage?.sections} />
     </PublicLayout>
   );
 }

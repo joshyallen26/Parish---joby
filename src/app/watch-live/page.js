@@ -1,9 +1,10 @@
 import { Radio, Calendar } from 'lucide-react';
-import { getLiveStreamsData, getWebsiteSettings } from '@/lib/publicData';
+import { getLiveStreamsData, getPageBySlug, getWebsiteSettings } from '@/lib/publicData';
 import { extractYouTubeId, formatDate } from '@/lib/utils';
 import PublicLayout from '@/components/public/PublicLayout';
 import PageHero from '@/components/public/PageHero';
 import SectionHeading from '@/components/public/SectionHeading';
+import PageSectionsRenderer from '@/components/public/PageSectionsRenderer';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,9 +14,10 @@ export const metadata = {
 };
 
 export default async function WatchLivePage() {
-  const [settings, streams] = await Promise.all([
+  const [settings, streams, cmsPage] = await Promise.all([
     getWebsiteSettings(),
     getLiveStreamsData(),
+    getPageBySlug('watch-live'),
   ]);
 
   const featured = streams.find((s) => s.isLive) || streams[0] || null;
@@ -27,9 +29,12 @@ export default async function WatchLivePage() {
   return (
     <PublicLayout settings={settings}>
       <PageHero
-        eyebrow="Live Worship"
-        title="Watch Live"
-        subtitle="Join our Holy Communion and worship services online from anywhere."
+        eyebrow={cmsPage?.eyebrow || 'Live Worship'}
+        title={cmsPage?.title || 'Watch Live'}
+        subtitle={
+          cmsPage?.subtitle ||
+          'Join our Holy Communion and worship services online from anywhere.'
+        }
       />
 
       <section className="py-16 bg-[#FAFAF8]">
@@ -127,6 +132,8 @@ export default async function WatchLivePage() {
           )}
         </div>
       </section>
+
+      <PageSectionsRenderer sections={cmsPage?.sections} />
     </PublicLayout>
   );
 }

@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { Mail, Phone } from 'lucide-react';
-import { getLeadershipList, getWebsiteSettings } from '@/lib/publicData';
+import { getLeadershipList, getPageBySlug, getWebsiteSettings } from '@/lib/publicData';
 import PublicLayout from '@/components/public/PublicLayout';
 import PageHero from '@/components/public/PageHero';
+import PageSectionsRenderer from '@/components/public/PageSectionsRenderer';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,17 +25,21 @@ export default async function LeadershipPage({ searchParams }) {
   const params = await searchParams;
   const activeCategory = params?.category || 'all';
 
-  const [settings, leaders] = await Promise.all([
+  const [settings, leaders, cmsPage] = await Promise.all([
     getWebsiteSettings(),
     getLeadershipList(activeCategory === 'all' ? null : activeCategory),
+    getPageBySlug('leadership'),
   ]);
 
   return (
     <PublicLayout settings={settings}>
       <PageHero
-        eyebrow="Shepherding & Governance"
-        title="Parish Leadership"
-        subtitle="Clergy, diocesan bishops, office bearers, and Kaishthana Samithy members guiding our parish."
+        eyebrow={cmsPage?.eyebrow || 'Shepherding & Governance'}
+        title={cmsPage?.title || 'Parish Leadership'}
+        subtitle={
+          cmsPage?.subtitle ||
+          'Clergy, diocesan bishops, office bearers, and Kaishthana Samithy members guiding our parish.'
+        }
       />
 
       <section className="py-14 bg-[#FAFAF8]">
@@ -119,6 +124,8 @@ export default async function LeadershipPage({ searchParams }) {
           )}
         </div>
       </section>
+
+      <PageSectionsRenderer sections={cmsPage?.sections} />
     </PublicLayout>
   );
 }

@@ -3,17 +3,24 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ResourceManager from '@/components/admin/ResourceManager';
+import HomePageSectionsManager from '@/components/admin/HomePageSectionsManager';
 
 function HomepageManagementContent() {
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'schedules' ? 'schedules' : 'banners';
+  const paramTab = searchParams.get('tab');
+  const initialTab =
+    paramTab === 'schedules'
+      ? 'schedules'
+      : paramTab === 'banners'
+      ? 'banners'
+      : 'sections';
   const [tab, setTab] = useState(initialTab);
   const [previewSchedules, setPreviewSchedules] = useState([]);
 
   useEffect(() => {
-    const paramTab = searchParams.get('tab');
-    if (paramTab === 'schedules' || paramTab === 'banners') {
-      setTab(paramTab);
+    const t = searchParams.get('tab');
+    if (t === 'schedules' || t === 'banners' || t === 'sections') {
+      setTab(t);
     }
   }, [searchParams]);
 
@@ -32,6 +39,7 @@ function HomepageManagementContent() {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-3">
         {[
+          { id: 'sections', label: 'Home Page Sections' },
           { id: 'banners', label: 'Hero Slideshow' },
           { id: 'schedules', label: 'Worship Schedules' },
         ].map((t) => (
@@ -49,6 +57,8 @@ function HomepageManagementContent() {
           </button>
         ))}
       </div>
+
+      {tab === 'sections' && <HomePageSectionsManager />}
 
       {tab === 'banners' && (
         <ResourceManager
@@ -101,17 +111,23 @@ function HomepageManagementContent() {
                 </p>
               ) : (
                 <div className="divide-y divide-white/10">
-                  {previewSchedules.map((item) => (
-                    <div key={item._id} className="py-2 flex items-start gap-3">
-                      <span className="w-[68px] shrink-0 text-xs font-semibold text-[#C5A46D]">
-                        {item.time}
-                      </span>
-                      <div className="border-l border-white/15 pl-3 min-w-0">
-                        <p className="text-xs font-medium text-white truncate">{item.serviceName}</p>
-                        <p className="text-[11px] text-white/70">{item.day}</p>
+                  {previewSchedules.map((item) => {
+                    const venue = (item.venue || item.location || '').trim();
+                    return (
+                      <div key={item._id} className="py-2 flex items-start gap-3">
+                        <span className="w-[68px] shrink-0 text-xs font-semibold text-[#C5A46D]">
+                          {item.time}
+                        </span>
+                        <div className="border-l border-white/15 pl-3 min-w-0">
+                          <p className="text-xs font-medium text-white truncate">{item.serviceName}</p>
+                          <p className="text-[11px] text-white/75 truncate">
+                            {item.day}
+                            {venue ? ` · ${venue}` : ''}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -126,6 +142,11 @@ function HomepageManagementContent() {
               { key: 'serviceName', label: 'Service Name' },
               { key: 'day', label: 'Day' },
               { key: 'time', label: 'Time' },
+              {
+                key: 'venue',
+                label: 'Venue',
+                render: (i) => i.venue || i.location || '—',
+              },
               {
                 key: 'showOnHomepage',
                 label: 'Hero Box',
@@ -142,9 +163,9 @@ function HomepageManagementContent() {
             fields={[
               { name: 'serviceName', label: 'Service Name', required: true },
               { name: 'category', label: 'Category / Label', defaultValue: 'Holy Communion', placeholder: 'e.g. Holy Communion, Prayer Meeting' },
-              { name: 'day', label: 'Day', required: true, placeholder: 'e.g. Friday / Sunday' },
-              { name: 'time', label: 'Time', required: true, placeholder: 'e.g. 07:30 AM' },
-              { name: 'location', label: 'Location', defaultValue: 'Main Sanctuary' },
+              { name: 'day', label: 'Worship Day', required: true, placeholder: 'e.g. Friday / Sunday' },
+              { name: 'time', label: 'Worship Time', required: true, placeholder: 'e.g. 07:30 AM' },
+              { name: 'venue', label: 'Venue', placeholder: 'e.g. Parish Church, Main Church Hall, Online' },
               { name: 'description', label: 'Optional Description', type: 'textarea', rows: 2 },
               { name: 'order', label: 'Display Order', type: 'number', defaultValue: 0 },
               { name: 'showOnHomepage', label: 'Show in Homepage Floating Box', type: 'checkbox', defaultValue: true },
